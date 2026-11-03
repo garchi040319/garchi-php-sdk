@@ -24,9 +24,29 @@ class DataItem {
         return $response['data'];
     }
 
+    /**
+     * Update a data item. For an item that is already published, the update
+     * is kept as unpublished changes unless `make_public` is true. Use
+     * updateWithStatus() to know which happened.
+     */
     public function update(array $params): string {
         $response = $this->client->request('POST', "/update/item", ['json' => $params]);
         return $response['data'];
+    }
+
+    /**
+     * Update a data item and learn whether a published item's changes were
+     * published or kept as unpublished changes.
+     *
+     * @return array{data?: string, has_draft?: bool, error?: string, status?: int, message?: string}
+     *         `has_draft` is true when a published item's update was kept as
+     *         unpublished changes, and false when it was published; it is
+     *         absent for an item that is not published. On failure, `error`,
+     *         `status` and the API's `message` (for example a 409 saying why
+     *         the changes could not be published) are returned instead.
+     */
+    public function updateWithStatus(array $params): array {
+        return $this->client->request('POST', "/update/item", ['json' => $params]);
     }
 
     public function createMetaInfo(array $params): array {

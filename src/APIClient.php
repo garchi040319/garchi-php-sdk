@@ -25,7 +25,15 @@ class APIClient {
             $response = $this->client->request($method, $url, $options);
             return json_decode($response->getBody()->getContents(), true);
         } catch (RequestException $e) {
-            return ['error' => $e->getMessage()];
+            // The API's own message (for example why changes could not be
+            // published) and the HTTP status come with the error when there is a response.
+            $body = $e->hasResponse() ? json_decode((string) $e->getResponse()->getBody(), true) : null;
+
+            return array_filter([
+                'error' => $e->getMessage(),
+                'status' => $e->hasResponse() ? $e->getResponse()->getStatusCode() : null,
+                'message' => is_array($body) ? ($body['message'] ?? null) : null,
+            ], fn ($value) => $value !== null);
         }
     }
 }
