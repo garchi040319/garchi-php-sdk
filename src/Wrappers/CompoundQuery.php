@@ -36,7 +36,6 @@ class CompoundQuery {
         if (isset($response['error'])) {
             throw new \Exception("API Error: " . $response['error']);
         }
-        print_r($response);
         // Determine the response type dynamically
 
         return match (true) {

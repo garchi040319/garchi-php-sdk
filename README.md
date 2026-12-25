@@ -58,7 +58,7 @@ The **GarchiCMS PHP SDK** is a PHP package for interacting with the **Garchi CMS
 
 ### **Using Composer**
 ```sh
-composer require garchicms/garchi-php-sdk
+composer require garchicms/garchi-sdk-php
 ```
 
 ## Usage
