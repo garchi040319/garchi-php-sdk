@@ -16,7 +16,7 @@ class GarchiCategory {
      * @param array $data
      */
     public function __construct(array $data) {
-        $this->category_id = $data['category_id'] ?? 0;
+        $this->category_id = $data['id'] ?? $data['category_id'] ?? 0;
         $this->name = $data['name'] ?? '';
         $this->description = $data['description'] ?? '';
     }

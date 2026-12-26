@@ -22,7 +22,7 @@ class Category {
      * @return GarchiCategory
      */
     public function create(array $params): GarchiCategory {
-        $response = $this->client->request('POST', "/category", ['json' => $params]);
+        $response = $this->client->requestOrFail('POST', "/category", ['json' => $params]);
         return new GarchiCategory($response['data']);
     }
 
@@ -34,7 +34,7 @@ class Category {
      */
     public function delete(array $params): string {
         $endpoint = "/delete/category/{$params['space_uid']}/{$params['category_id']}";
-        $response = $this->client->request('POST', $endpoint);
+        $response = $this->client->requestOrFail('POST', $endpoint);
         return $response['data'];
     }
 
@@ -46,7 +46,7 @@ class Category {
      */
     public function update(array $params): string {
         $endpoint = "/update/category/{$params['category_id']}";
-        $response = $this->client->request('POST', $endpoint, ['json' => [
+        $response = $this->client->requestOrFail('POST', $endpoint, ['json' => [
             'space_uid' => $params['space_uid'],
             'category' => $params['category']
         ]]);
@@ -59,7 +59,7 @@ class Category {
      * @return GarchiCategory[]
      */
     public function getAll(): array {
-        $response = $this->client->request('GET', "/categories");
+        $response = $this->client->requestOrFail('GET', "/categories");
         return array_map(fn($item) => new GarchiCategory($item), $response['data']);
     }
 }

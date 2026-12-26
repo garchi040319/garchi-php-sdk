@@ -3,6 +3,11 @@
 namespace GarchiCMS\Wrappers;
 
 use GarchiCMS\APIClient;
+use GarchiCMS\Contracts\BrandVoice;
+use GarchiCMS\Contracts\CalendarResponse;
+use GarchiCMS\Contracts\SpaceLanguage;
+use GarchiCMS\Contracts\SpaceWebhook;
+use GarchiCMS\Exceptions\GarchiAPIException;
 use GarchiCMS\Contracts\GarchiCategory;
 use GarchiCMS\Contracts\GarchiPage;
 use GarchiCMS\Contracts\GarchiSpace;
@@ -132,7 +137,7 @@ class Space {
      * @return string
      */
     public function delete(string $space_uid): string {
-        $response = $this->client->request('DELETE', "/delete/space/{$space_uid}");
+        $response = $this->client->request('POST', "/delete/space/{$space_uid}");
 
         if (isset($response['error'])) {
             throw new \Exception("API Error: " . $response['error']);
@@ -154,7 +159,7 @@ class Space {
             throw new \Exception("API Error: " . $response['error']);
         }
 
-        return array_map(fn($item) => new GarchiPage($item), $response['data'] ?? []);
+        return array_map(fn($item) => new GarchiPage($item), $response);
     }
 
     /**
@@ -170,7 +175,93 @@ class Space {
             throw new \Exception("API Error: " . $response['error']);
         }
 
-        return $response['data'] ?? [];
+        return $response;
     }
-    
+
+    /**
+     * The languages added to a space, besides the default one.
+     *
+     * @param string $space_uid
+     * @return SpaceLanguage[]
+     * @throws GarchiAPIException
+     */
+    public function listLanguages(string $space_uid): array {
+        $response = $this->client->send('GET', [$space_uid, 'languages']);
+
+        return array_map(fn(array $entry) => new SpaceLanguage($entry), $response['data']);
+    }
+
+    /**
+     * Add a language to a space, such as "fr". Returns all the languages of the space.
+     *
+     * @param array{space_uid: string, language_id: string} $params
+     * @return SpaceLanguage[]
+     * @throws GarchiAPIException
+     */
+    public function addLanguage(array $params): array {
+        $response = $this->client->send('POST', [$params['space_uid'], 'languages'], APIClient::jsonWithout($params, 'space_uid'));
+
+        return array_map(fn(array $entry) => new SpaceLanguage($entry), $response['data']);
+    }
+
+    /**
+     * Have Garchi call a URL when this kind of content changes: pages, items, assets,
+     * space or social. The webhook secret is shown only in the dashboard.
+     *
+     * @param array{space_uid: string, entity: string, url: string} $params
+     * @return SpaceWebhook
+     * @throws GarchiAPIException
+     */
+    public function addWebhook(array $params): SpaceWebhook {
+        $response = $this->client->send('POST', [$params['space_uid'], 'webhooks'], APIClient::jsonWithout($params, 'space_uid'));
+
+        return new SpaceWebhook($response['data']);
+    }
+
+    /**
+     * How the content of a space should sound. Part of Garchi Pro.
+     *
+     * @param string $space_uid
+     * @return BrandVoice
+     * @throws GarchiAPIException
+     */
+    public function getBrandVoice(string $space_uid): BrandVoice {
+        $response = $this->client->send('GET', [$space_uid, 'brand_voice']);
+
+        return new BrandVoice($response['data']);
+    }
+
+    /**
+     * Save the brand voice of a space. The guide and the answers each replace the
+     * current ones; one left out stays. Part of Garchi Pro.
+     *
+     * @param array{space_uid: string, guide?: string|null, answers?: array<string, string|string[]>|null} $params
+     * @return BrandVoice
+     * @throws GarchiAPIException
+     */
+    public function updateBrandVoice(array $params): BrandVoice {
+        $response = $this->client->send('POST', [$params['space_uid'], 'brand_voice'], APIClient::jsonWithout($params, 'space_uid'));
+
+        return new BrandVoice($response['data']);
+    }
+
+    /**
+     * What is scheduled, published and updated between two dates (Y-m-d), up to
+     * 93 days apart. Part of Garchi Pro.
+     *
+     * @param array{space_uid: string, from: string, to: string, timezone?: string, sources?: string[], kinds?: string[]} $params
+     * @return CalendarResponse
+     * @throws GarchiAPIException
+     */
+    public function getCalendar(array $params): CalendarResponse {
+        foreach (['sources', 'kinds'] as $list) {
+            if (is_array($params[$list] ?? null)) {
+                $params[$list] = implode(',', $params[$list]);
+            }
+        }
+
+        $response = $this->client->send('GET', [$params['space_uid'], 'calendar'], APIClient::queryWithout($params, 'space_uid'));
+
+        return new CalendarResponse($response);
+    }
 }

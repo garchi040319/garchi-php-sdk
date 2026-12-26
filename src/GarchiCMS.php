@@ -10,6 +10,10 @@ use GarchiCMS\Wrappers\Review;
 use GarchiCMS\Wrappers\Reaction;
 use GarchiCMS\Wrappers\CompoundQuery;
 use GarchiCMS\Wrappers\Headless;
+use GarchiCMS\Wrappers\Asset;
+use GarchiCMS\Wrappers\Social;
+use GarchiCMS\Wrappers\ItemTypes;
+use GarchiCMS\Wrappers\ContentChecks;
 
 class GarchiCMS {
     public $dataItem;
@@ -19,6 +23,10 @@ class GarchiCMS {
     public $reaction;
     public $compoundQuery;
     public $headless;
+    public Asset $asset;
+    public Social $social;
+    public ItemTypes $itemTypes;
+    public ContentChecks $contentChecks;
 
     public function __construct(string $apiKey, array $headers = []) {
         
@@ -31,5 +39,9 @@ class GarchiCMS {
         $this->reaction = new Reaction($client);
         $this->compoundQuery = new CompoundQuery($client);
         $this->headless = new Headless($client);
+        $this->asset = new Asset($client);
+        $this->social = new Social($client);
+        $this->itemTypes = new ItemTypes($client);
+        $this->contentChecks = new ContentChecks($client);
     }
 }
